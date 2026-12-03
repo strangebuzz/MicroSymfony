@@ -1,184 +1,88 @@
-# AGENTS.md - MicroSymfony Development Guidelines
+# AGENTS.md
 
-This file contains guidelines for agentic coding assistants working in the MicroSymfony repository.
+Guidance for AI coding agents working in this repository. It is read at the start of every
+session, so it only contains what is specific to this project and not obvious from the code.
 
-## Project Overview
+## Project
 
-MicroSymfony is a Symfony 8.2 micro-framework template demonstrating modern PHP development best practices. 
-It uses PHP 8.4+, Symfony 8.2, Twig 3, Hotwired (Stimulus 3.2, Turbo 8.0), and follows strict code quality standards.
+MicroSymfony is a Symfony 8.2 application template (PHP 8.4+). Other projects start from it, so
+changes must stay small, idiomatic and showcase current Symfony best practices.
 
-## Build Commands
+- Stack: Symfony, Twig 3, Doctrine ORM 3 with SQLite, AssetMapper + importmap (no Node build),
+  Stimulus, Turbo, Pico CSS, Biome for JS/CSS.
+- Exact versions: `composer.json`, `composer.lock` and `importmap.php` are the source of truth.
+- Databases: `var/data.db` (dev) and `var/data_test.db` (test), see `.env` and `.env.test`.
 
-### Primary Task Runners
+## Commands
 
-#### Castor (Preferred - Modern PHP Task Runner)
+Two equivalent task runners: Castor (`castor.php`, preferred) and Make (`Makefile`). When you add
+or change a task, update both.
 
-```bash
-castor start                # Start development server
-castor test                 # Run all tests
-castor test:unit           # Run unit tests only
-castor test:functional     # Run functional tests only
-castor test:api            # Run API tests only
-castor test:e2e            # Run E2E tests only
-castor test filter=testName # Run single test
-castor stan                # Run PHPStan static analysis
-castor lint:all            # Run all linters
-castor fix:all             # Run all fixers
-castor ci                  # Run full CI locally
-```
+| Goal                         | Castor                                     | Make                           |
+|------------------------------|--------------------------------------------|--------------------------------|
+| All tests                    | `castor test`                              | `make test`                    |
+| Filter tests                 | `filter=testSlugify castor test`           | `make test filter=testSlugify` |
+| One suite                    | `castor test:unit` (`api`, `e2e`, …)       | `make test-unit`               |
+| Static analysis              | `castor stan`                              | `make stan`                    |
+| Fix code style (PHP, JS/CSS) | `castor fix`                               | `make fix`                     |
+| All linters                  | `castor lint`                              | `make lint`                    |
+| Full local CI                | `castor ci`                                | `make ci`                      |
 
-#### Make (Traditional)
+- PHPStan reads the dev container (`var/cache/dev/App_KernelDevDebugContainer.xml`): run
+  `make warmup` (or `bin/console cache:warmup --env=dev`) first when it is missing or after a
+  config/service change.
+- `lint` validates the Doctrine schema of the dev database: run `castor load-fixtures` if
+  `var/data.db` does not exist. `castor ci` does it for you (it recreates `var/data.db`).
+- Run php-cs-fixer through the tasks: they set the environment it needs.
 
-```bash
-make start                 # Start development server
-make test                  # Run all tests
-make test-unit            # Run unit tests only
-make test-functional      # Run functional tests only
-make test-api             # Run API tests only
-make test-e2e             # Run E2E tests only
-make test filter=testName # Run single test
-make stan                 # Run PHPStan static analysis
-make lint                 # Run all linters
-make fix                  # Run all fixers
-make ci                   # Run full CI locally
-```
+## Definition of done
 
-### Running Single Tests
+A change is finished only when the tests pass, PHPStan passes (level max, bleeding edge) and the
+code style is fixed. Also run `lint:container` after a config change and `lint:twig` after a
+template change; when in doubt, run `castor ci`. Report the checks you ran, and say so when one
+was skipped or failed.
 
-```bash
-# Preferred methods
-castor test filter=testSlugify
-make test filter=testSlugify
+## Conventions
 
-# Direct PHPUnit
-vendor/bin/phpunit --filter=testSlugify
-```
+- **Actions (ADR)**: one `final` class per page in `src/Controller`, named `*Action`, with a single
+  `__invoke()`. The route name is `self::class` and the template is
+  `templates/App/Controller/<Action>.html.twig`, rendered with `self::class.'.html.twig'`.
+  Template-only pages are declared in `config/routes.php` with `TemplateController`.
+- **PHP**: `declare(strict_types=1)`, `final` classes, `readonly` services, `#[\Override]` on
+  overridden methods. php-cs-fixer (`@Symfony`, `@Symfony:risky`) owns formatting and import
+  order: don't fight it.
+- **Configuration is PHP only** (`App::config([...])`), never YAML. When a Flex recipe adds a YAML
+  file, convert it to PHP and update that recipe's `files` entry in `symfony.lock`, otherwise Flex
+  adds the YAML file back.
+- **Config files can be loaded several times in one process**: don't declare `const`, functions or
+  classes in them, use local variables.
+- **Tests**: suites live in `tests/{Unit,Integration,Functional,Api,E2E}` (see
+  `phpunit.xml.dist`) and mirror `src/`. Use `#[CoversClass]` attributes (not `@covers`) and link
+  code and tests with `@see`. Every new page needs a test; `StaticRoutesSmokeTest` already checks
+  that static routes don't return a 500.
+- **Fixtures**: Foundry factories in `src/Factory`, stories in `src/Story`.
+- **Version notes in comments** ("since Symfony 8.1") record when a feature appeared: keep them
+  as they are when upgrading.
 
-## Code Style Guidelines
+## Files you must not edit
 
-### PHP Standards
-1. **Strict Types**: Always use `declare(strict_types=1);` at the top of every PHP file
-2. **Final Classes**: Mark classes as `final` unless inheritance is required
-3. **Readonly Properties**: Use `readonly` property promotion for services
-4. **Type Declarations**: Use full type hints for parameters and return types
-5. **ADR Pattern**: Controllers use Action-Domain-Responder pattern with `__invoke()` method
+- Generated: `config/reference.php`, `config/schema.json` (dumped in debug mode), `var/`.
+- `.gitignore` blocks between `###> vendor/package ###` markers belong to Flex recipes and get
+  rewritten: put custom entries in the `misc` block.
 
-### Import Conventions
+## Symfony upgrades
 
-```php
-// Standard order: framework, Symfony components, third-party, application
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-use App\Helper\StringHelper;
-```
+When bumping the Symfony minor version, update in the same change: the `symfony/*` constraints
+and `extra.symfony.require` in `composer.json`, `README.md` (badge, About, Stack), the Project
+section above, `agents/downgrade-to-symfony-7-4-LTS.md` and the `@see` links in
+`.github/ISSUE_TEMPLATE/`. Then look for new deprecations in `var/log/dev.log` and run the full CI.
 
-### Naming Conventions
-- **Controllers**: `*Action` (e.g., `HomeAction`, `SlugifyAction`)
-- **Services**: Descriptive names (e.g., `StringHelper`, `EmailService`)
-- **Tests**: `*Test` with `@covers` annotations
-- **Routes**: Use class constants for route names
-- **DTOs**: Descriptive names ending with `Dto` if applicable
-- **Enums**: Descriptive names with proper backing types
+## Task guides
 
-### Error Handling
-- Controllers must return Symfony Response objects
-- Services use dependency injection with proper type hints
-- Use proper HTTP status codes in API responses
-- Implement validation using Symfony forms or constraints
-- Use exceptions for error conditions with appropriate handling
+`agents/` holds step-by-step guides for larger tasks: downgrade to Symfony 7.4 LTS, remove
+Doctrine, normalize `composer.json`. Follow the matching guide when asked to do one of them.
 
-## File Structure
+## Maintaining this file
 
-```
-src/
-├── Controller/        # ADR pattern controllers
-├── Data/              # Data services
-├── Helper/            # Services and utilities
-├── Twig/Extension/    # Custom Twig extensions
-├── Form/Type/         # Form types
-├── Dto/               # Data transfer objects
-└── Enum/              # Enumerations
-
-tests/
-├── Unit/              # Isolated class testing
-├── Integration/       # Component interaction
-├── Functional/        # HTTP request/response
-├── Api/               # Endpoint testing
-└── E2E/               # Full application flow
-```
-
-## Configuration
-
-- All Symfony configuration uses PHP format (not YAML)
-- Service container uses full autowiring and autoconfiguration
-- Asset management via importmap.php (no Webpack)
-- PHPStan configured at maximum level with bleeding edge features
-
-## Testing Requirements
-
-1. **Unit Tests**: Test individual classes in isolation
-2. **Integration Tests**: Test component interactions
-3. **Functional Tests**: Test HTTP request/response cycles
-4. **API Tests**: Test API endpoints with proper assertions
-5. **E2E Tests**: Test complete user workflows
-
-Always include `@covers` annotations in unit tests to specify what is being tested.
-
-## Code Quality Standards
-
-- **PHPStan**: Must pass at maximum level (use `castor stan` or `make stan`)
-- **PHP-CS-Fixer**: Must pass with Symfony rules (use `castor fix:all` or `make fix`)
-- **Frontend**: Use Biome for JS/CSS linting and formatting
-- **Container**: Symfony DI container must pass linting
-- **Templates**: Twig templates must pass linting
-
-## Development Workflow
-
-1. Write code following the established patterns
-2. Run `castor test` to ensure all tests pass
-3. Run `castor stan` for static analysis
-4. Run `castor fix:all` for code formatting
-5. Run `castor ci` to simulate full CI pipeline
-
-## Security Considerations
-
-- Never commit secrets or API keys
-- Use proper authentication and authorization
-- Validate all input data
-- Use HTTPS in production
-- Run `composer audit` regularly
-
-## Frontend Guidelines
-
-- Use Stimulus for JavaScript interactions
-- Use Turbo for seamless page updates
-- Follow Pico CSS conventions for styling
-- Use importmap.php for asset management
-- Keep JavaScript modular and reusable
-
-## Performance Guidelines
-
-- Use readonly properties where possible
-- Optimize database queries
-- Implement proper caching strategies
-- Use Symfony's built-in performance tools
-- Monitor memory usage in long-running processes
-
-## Quality Gates
-
-Before considering any code complete:
-1. All tests must pass (`castor test`)
-2. PHPStan must pass (`castor stan`)
-3. Code style must be fixed (`castor fix:all`)
-4. CI pipeline must pass locally (`castor ci`)
-
-## Additional Resources
-
-- Symfony Best Practices: https://symfony.com/doc/current/best_practices.html
-- PHPStan Documentation: https://phpstan.org/
-- PHP-CS-Fixer: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer
-- Castor Task Runner: https://castor.io/
-
-Remember: This project serves as a template for modern Symfony development. 
-Maintain high standards and follow established patterns.
+Keep it short and factual. Update it in the same change as the command, path or convention it
+describes. Don't add generic advice an agent already knows.
