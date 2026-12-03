@@ -13,6 +13,13 @@ $zenstruckFoundry = [
             // Flush only once per call of `PersistentObjectFactory::create()`
             'flush_once' => true,
         ],
+        // How the ResetDatabase trait resets the test database: recreate the schema from the
+        // mapping. Set explicitly because the default changes from "schema" to "auto" in Foundry 3.
+        'orm' => [
+            'reset' => [
+                'mode' => 'schema',
+            ],
+        ],
 
         // If you use the `make:factory --test` command, you may need to uncomment the following.
         //  See https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#generate

@@ -69,7 +69,11 @@
             <fieldset>
                 <h3>Enter your information 🖋</h3>
 
-                {{ form(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                    {{ form_widget(form) }}
+                    <button type="submit" id="{{ form.vars.id }}_save">Save</button>
+                    <button type="reset" class="secondary">Reset</button>
+                {{ form_end(form) }}
             </fieldset>
         </article>
     {% endif %}

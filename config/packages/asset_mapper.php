@@ -15,6 +15,12 @@ return App::config([
                 'assets/' => '',
             ],
             'missing_import_mode' => 'strict',
+
+            // Since Symfony 8.2: supply chain protections for the JavaScript packages.
+            // Add Subresource Integrity (SRI) hashes to the import map and to the preload links.
+            'importmap_integrity_algorithms' => ['sha384'],
+            // "importmap:update" ignores versions published less than 7 days ago.
+            'minimum_release_age' => 604800,
         ],
     ],
     'when@prod' => [

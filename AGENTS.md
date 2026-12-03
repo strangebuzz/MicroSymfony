@@ -47,7 +47,7 @@ was skipped or failed.
 - **Actions (ADR)**: one `final` class per page in `src/Controller`, named `*Action`, with a single
   `__invoke()`. The route name is `self::class` and the template is
   `templates/App/Controller/<Action>.html.twig`, rendered with `self::class.'.html.twig'`.
-  Template-only pages are declared in `config/routes.php` with `TemplateController`.
+  Template-only pages are declared in `config/routes.php` with `->template(...)`.
 - **PHP**: `declare(strict_types=1)`, `final` classes, `readonly` services, `#[\Override]` on
   overridden methods. php-cs-fixer (`@Symfony`, `@Symfony:risky`) owns formatting and import
   order: don't fight it.
@@ -74,13 +74,13 @@ was skipped or failed.
 
 When bumping the Symfony minor version, update in the same change: the `symfony/*` constraints
 and `extra.symfony.require` in `composer.json`, `README.md` (badge, About, Stack), the Project
-section above, `agents/downgrade-to-symfony-7-4-LTS.md` and the `@see` links in
-`.github/ISSUE_TEMPLATE/`. Then look for new deprecations in `var/log/dev.log` and run the full CI.
+section above and the `@see` links in `.github/ISSUE_TEMPLATE/`. Then look for new deprecations
+in `var/log/dev.log` and run the full CI.
 
 ## Task guides
 
-`agents/` holds step-by-step guides for larger tasks: downgrade to Symfony 7.4 LTS, remove
-Doctrine, normalize `composer.json`. Follow the matching guide when asked to do one of them.
+`agents/` holds step-by-step guides for larger tasks: remove Doctrine, normalize
+`composer.json`. Follow the matching guide when asked to do one of them.
 
 ## Maintaining this file
 
