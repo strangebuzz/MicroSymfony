@@ -29,8 +29,10 @@ final readonly class MarkdownExtension
     #[AsTwigFilter('add_headers_anchors', isSafe: ['html'])]
     public function addHeadersAnchors(string $html): string
     {
+        $source = mb_encode_numericentity($html, [0x80, 0x10FFFF, 0, ~0], 'UTF-8');
+
         // DOMDocument::loadHTML() throws a ValueError on an empty string, so bail out early.
-        if (u($html)->trim()->isEmpty()) {
+        if (trim($source) === '') {
             return $html;
         }
 
@@ -38,7 +40,7 @@ final readonly class MarkdownExtension
         $previousUseInternalErrors = libxml_use_internal_errors(true);
 
         $dom = new \DOMDocument();
-        $dom->loadHTML(mb_encode_numericentity($html, [0x80, 0x10FFFF, 0, ~0], 'UTF-8'), \LIBXML_HTML_NOIMPLIED | \LIBXML_HTML_NODEFDTD);
+        $dom->loadHTML($source, \LIBXML_HTML_NOIMPLIED | \LIBXML_HTML_NODEFDTD);
 
         // Allow to have the same "buggy" anchors as GitHub
         /** @var \DOMNodeList<\DOMNode> $tags */
