@@ -38,4 +38,5 @@ bin/biome
 
 ###> misc ###
 .opencode/
+/config/schema.json
 ###< misc ###
