@@ -50,12 +50,16 @@ DESCRIPTION;
         ->bind('bool $debug', '%kernel.debug%')
     ;
 
+    // Entities (#[ORM\Entity]) must be scanned: Doctrine registers them, they don't become services.
     $services->load('App\\', __DIR__.'/../src')
         ->exclude([
-            __DIR__.'/../src/Dto/',
             __DIR__.'/../src/DependencyInjection/',
-            __DIR__.'/../src/Entity/',
+            __DIR__.'/../src/Dto/',
             __DIR__.'/../src/Enum/',
             __DIR__.'/../src/Kernel.php',
         ]);
+
+    // DTOs are plain objects, except the attribute-based forms (#[AsFormType]) which must be
+    // scanned to be registered as form types.
+    $services->load('App\\Dto\\Form\\', __DIR__.'/../src/Dto/Form/');
 };

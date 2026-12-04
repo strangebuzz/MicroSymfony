@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Dto\Form\Type\RegisterFormDto;
-use App\Form\Type\RegisterForm;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +22,9 @@ final class FormAction extends AbstractController
     public function __invoke(Request $request): Response
     {
         $dto = new RegisterFormDto();
-        $form = $this->createForm(RegisterForm::class, $dto)->handleRequest($request);
+        // RegisterFormDto is both the data class and the form type (#[AsFormType])
+        // @phpstan-ignore argument.type (the phpstan-symfony stubs don't support #[AsFormType] yet)
+        $form = $this->createForm(RegisterFormDto::class, $dto)->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var RegisterFormDto $dto */
             // just for the example, the DTO has already been updated at this point

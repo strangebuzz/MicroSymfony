@@ -13,16 +13,12 @@ return App::config([
         'orm' => [
             'validate_xml_mapping' => true,
             'naming_strategy' => 'doctrine.orm.naming_strategy.underscore_number_aware',
-            'auto_mapping' => true,
-            'mappings' => [
-                'App' => [
-                    'type' => 'attribute',
-                    'is_bundle' => false,
-                    'dir' => '%kernel.project_dir%/src/Entity',
-                    'prefix' => 'App\Entity',
-                    'alias' => 'App',
-                ],
-            ],
+            // Required by Doctrine ORM 3.8+ (the legacy schema API will be removed in ORM 4.0)
+            'use_schema_editor_api' => true,
+            // Since Symfony 8.2, the entities found by the container scan of src/ (see
+            // config/services.php) are registered automatically: no "mappings" are needed.
+            // Set explicitly so that a missing requirement throws instead of mapping nothing.
+            'auto_discover_entities' => true,
         ],
     ],
     'when@test' => [

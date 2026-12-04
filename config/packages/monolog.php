@@ -51,10 +51,6 @@ return App::config([
                     'type' => 'fingers_crossed',
                     'action_level' => 'error',
                     'handler' => 'nested',
-                    'excluded_http_codes' => [
-                        404,
-                        405,
-                    ],
                     'channels' => [
                         '!event',
                     ],
@@ -71,13 +67,11 @@ return App::config([
         'monolog' => [
             'handlers' => [
                 'main' => [
+                    // Since Symfony 8.2, client errors (4xx) are logged at the "warning" level,
+                    // so they don't trigger this handler: no need for "excluded_http_codes".
                     'type' => 'fingers_crossed',
                     'action_level' => 'error',
                     'handler' => 'nested',
-                    'excluded_http_codes' => [
-                        404,
-                        405,
-                    ],
                     'buffer_size' => 50,
                 ],
                 'nested' => [
