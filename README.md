@@ -33,11 +33,6 @@ I have made a long blog post explaining the philosophy behind it and how to use 
   * [Optional requirements](#optional-requirements-)
 * [Stack](#stack-)
 * [Features](#features-)
-* [Feature branches](#feature-branches-)
-  * [Minimalistic-versions](#minimalistic-versions) 
-  * [Infrastructure](#infrastructure) 
-  * [Database](#database-) 
-  * [Tooling](#tooling-)
 * [Notes](#notes-)
   * [Symfony UX](#symfony-ux)
   * [PHP configuration files](#php-configuration-files)
@@ -194,43 +189,6 @@ Have a look at the specific [documentation](https://github.com/strangebuzz/Micro
 * A custom error template
   * [Source](https://github.com/strangebuzz/MicroSymfony/blob/main/templates/bundles/TwigBundle/Exception/error.html.twig)
   * [Demo](https://microsymfony.ovh/404) 
-
-
-## Feature branches 🚅
-
-[Feature branches](https://github.com/strangebuzz/MicroSymfony/pulls?q=is%3Apr+is%3Aopen+label%3A%22feature+branch%22)
-are not merged into the main branch but are used to test the integration of a new
-vendor library or make a [POC](https://en.wikipedia.org/wiki/Proof_of_concept).
-For example, have you ever dreamed of testing [Eloquent](https://laravel.com/docs/11.x/eloquent#introduction),
-the Laravel ORM, on a Symfony project?
-Then clone the `eloquent` branch and run `composer install && make load-fixtures`.
-
-
-### Minimalistic versions
-
-* Doctrine less ([PR](https://github.com/strangebuzz/MicroSymfony/pull/222), [branch](https://github.com/strangebuzz/MicroSymfony/tree/doctrine-less), rebased on 2026-01-17)
-* Symfony 7.4 LTS ([PR](https://github.com/strangebuzz/MicroSymfony/pull/244), [branch](https://github.com/strangebuzz/MicroSymfony/tree/symfony-7-4), rebased on 2026-02-07)
-
-### Infrastructure
-
-* Symfony-docker ([PR](https://github.com/strangebuzz/MicroSymfony/pull/98), [branch](https://github.com/strangebuzz/MicroSymfony/tree/symfony-docker), rebased on 2024-11-17)
-
-### Database 💽
-
-These « database » branches aim to display a list of records from an [SQLite](https://www.sqlite.org/)
-database.
- 
-* Eloquent ORM ([PR](https://github.com/strangebuzz/MicroSymfony/pull/65), [branch](https://github.com/strangebuzz/MicroSymfony/tree/eloquent), rebased on 2024-11-17)
-
-### Tooling 🔨
-
-* Vite-Bundle ([PR](https://github.com/strangebuzz/MicroSymfony/pull/161), [branch](https://github.com/lhapaipai/MicroSymfony/tree/vite), rebased on 2026-02-11) ([demo](https://vite.microsymfony.ovh))
-* Psalm ([PR](https://github.com/strangebuzz/MicroSymfony/pull/227), [branch](https://github.com/strangebuzz/MicroSymfony/tree/psalm), rebased on 2026-01-18)
-* Taskfile ([PR](https://github.com/strangebuzz/MicroSymfony/pull/86), [branch](https://github.com/jmsche/MicroSymfony/tree/taskfile), rebased on 2024-12-04)
-* TwigStan ([PR](https://github.com/strangebuzz/MicroSymfony/pull/95), [branch](https://github.com/strangebuzz/MicroSymfony/tree/twigstan), rebased on 2024-11-18)
-* Twig-CS-Fixer ([PR](https://github.com/strangebuzz/MicroSymfony/pull/238), [branch](https://github.com/strangebuzz/MicroSymfony/tree/feat/use-twig-cs-fixer), rebased on 2026-12-30)
-
-One will rebase those branches regularly so they are not too outdated.
 
 
 ## Notes 📒
